@@ -4,261 +4,437 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Phantom Consensus Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
-  * { margin:0; padding:0; box-sizing:border-box; }
-  body { font-family:'Inter',sans-serif; background:#0a0e1a; color:#e0e6ed; min-height:100vh; }
-  .header { background:linear-gradient(135deg,#0f1629 0%,#1a1f3a 100%); padding:24px 32px; border-bottom:1px solid #2a2f4a; display:flex; align-items:center; gap:16px; }
-  .header h1 { font-size:22px; font-weight:700; background:linear-gradient(90deg,#6c63ff,#48cfad); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
-  .header .badge { background:#6c63ff22; color:#6c63ff; padding:4px 10px; border-radius:12px; font-size:11px; font-weight:600; }
-  .grid { display:grid; grid-template-columns:1fr 1fr; gap:20px; padding:24px 32px; max-width:1400px; margin:0 auto; }
-  .card { background:#111827; border:1px solid #1e2740; border-radius:14px; padding:20px; }
-  .card h2 { font-size:14px; font-weight:600; color:#8b95a8; text-transform:uppercase; letter-spacing:1px; margin-bottom:14px; }
-  .full { grid-column:1/-1; }
-  .pill { display:inline-block; padding:3px 10px; border-radius:8px; font-size:11px; font-weight:600; margin:2px; }
-  .pill-green { background:#10b98122; color:#10b981; }
-  .pill-red { background:#ef444422; color:#ef4444; }
-  .pill-blue { background:#3b82f622; color:#3b82f6; }
-  .pill-yellow { background:#f59e0b22; color:#f59e0b; }
-  .pill-purple { background:#8b5cf622; color:#8b5cf6; }
-  table { width:100%; border-collapse:collapse; font-size:13px; }
-  th { text-align:left; padding:8px 10px; color:#6b7280; border-bottom:1px solid #1e2740; font-weight:500; }
-  td { padding:8px 10px; border-bottom:1px solid #1e274044; }
-  .bar-bg { background:#1e2740; border-radius:4px; height:8px; width:100%; position:relative; }
-  .bar-fill { height:8px; border-radius:4px; position:absolute; top:0; left:0; transition:width .6s ease; }
-  .stat-row { display:flex; gap:16px; flex-wrap:wrap; }
-  .stat { flex:1; min-width:120px; background:#0f1629; border:1px solid #1e2740; border-radius:10px; padding:14px; text-align:center; }
-  .stat .num { font-size:28px; font-weight:700; }
-  .stat .label { font-size:11px; color:#6b7280; margin-top:4px; }
-  .node-list { display:flex; flex-wrap:wrap; gap:8px; }
-  .node { padding:6px 14px; border-radius:10px; font-size:12px; font-weight:500; border:1px solid; }
-  .alliance-line { display:flex; align-items:center; gap:8px; margin:6px 0; font-size:13px; }
-  .alliance-dot { width:8px; height:8px; border-radius:50%; background:#10b981; }
-  canvas { width:100%; height:320px; display:block; margin-top:10px; }
-  .legend { display:flex; gap:14px; margin-top:10px; flex-wrap:wrap; }
-  .legend-item { display:flex; align-items:center; gap:5px; font-size:11px; color:#8b95a8; }
-  .legend-color { width:10px; height:10px; border-radius:50%; }
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#06080f;--card:#0d1117;--border:#1b2332;--text:#e6edf3;--muted:#7d8590;--accent:#7c6aef;--accent2:#48cfad;--red:#f85149;--yellow:#d29922;--green:#3fb950;--blue:#58a6ff}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+.app{max-width:1200px;margin:0 auto;padding:20px 24px}
+
+/* Header */
+.header{text-align:center;padding:48px 0 32px}
+.header h1{font-size:32px;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:8px}
+.header p{color:var(--muted);font-size:14px}
+.badge{display:inline-block;background:#7c6aef18;color:var(--accent);padding:4px 12px;border-radius:20px;font-size:11px;font-weight:600;margin-top:10px}
+
+/* Launch Section */
+.launch{display:flex;gap:16px;justify-content:center;margin:32px 0;flex-wrap:wrap}
+.launch-btn{padding:14px 32px;border-radius:12px;font-size:14px;font-weight:600;cursor:pointer;border:none;transition:all .2s}
+.btn-primary{background:linear-gradient(135deg,var(--accent),#5b4bd5);color:#fff}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 24px #7c6aef33}
+.btn-secondary{background:var(--card);color:var(--text);border:1px solid var(--border)}
+.btn-secondary:hover{border-color:var(--accent)}
+.upload-zone{display:none;background:var(--card);border:2px dashed var(--border);border-radius:14px;padding:32px;text-align:center;margin:0 auto 24px;max-width:600px;transition:border-color .2s}
+.upload-zone.active{display:block}
+.upload-zone.dragover{border-color:var(--accent)}
+.upload-zone input{display:none}
+.upload-zone label{color:var(--accent);cursor:pointer;text-decoration:underline}
+.file-list{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.file-tag{background:#7c6aef18;color:var(--accent);padding:3px 10px;border-radius:8px;font-size:11px}
+.run-upload-btn{margin-top:16px;padding:10px 24px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#5b4bd5);color:#fff;border:none;font-size:13px;font-weight:600;cursor:pointer;display:none}
+
+/* Pipeline */
+.pipeline{display:none;margin:32px 0}
+.pipeline.active{display:block}
+.pipeline-title{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:16px;font-weight:600}
+.stage{display:flex;align-items:center;gap:12px;padding:10px 16px;border-left:2px solid var(--border);margin-left:8px;position:relative;opacity:.4;transition:all .3s}
+.stage.done{opacity:1;border-color:var(--green)}
+.stage.active{opacity:1;border-color:var(--accent)}
+.stage-dot{width:10px;height:10px;border-radius:50%;background:var(--border);flex-shrink:0;transition:background .3s}
+.stage.done .stage-dot{background:var(--green)}
+.stage.active .stage-dot{background:var(--accent);box-shadow:0 0 8px var(--accent)}
+.stage-label{font-size:13px;font-weight:500}
+.stage-detail{font-size:11px;color:var(--muted);margin-left:auto}
+
+/* Log console */
+.console{background:#010409;border:1px solid var(--border);border-radius:10px;padding:16px;margin-top:16px;max-height:240px;overflow-y:auto;font-family:'Courier New',monospace;font-size:12px;line-height:1.7}
+.console .log-line{color:var(--muted)}
+.console .log-line.stage-log{color:var(--accent2)}
+.console .log-line.strategy-log{color:var(--yellow)}
+.console .log-line.clean-log{color:var(--blue)}
+.console .log-line.consensus-log{color:var(--green)}
+.console .log-line.warn-log{color:var(--red)}
+
+/* Results */
+.results{display:none;margin-top:40px}
+.results.active{display:block}
+.section-title{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:14px;font-weight:600}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px}
+.grid-full{grid-column:1/-1}
+@media(max-width:768px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px}
+.card h3{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:12px;font-weight:600}
+
+/* Stats row */
+.stats{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:24px}
+.stat{flex:1;min-width:100px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;text-align:center}
+.stat .num{font-size:28px;font-weight:800}
+.stat .lbl{font-size:10px;color:var(--muted);margin-top:4px;text-transform:uppercase;letter-spacing:.5px}
+
+/* Pills */
+.pill{display:inline-block;padding:2px 8px;border-radius:6px;font-size:10px;font-weight:600;margin:2px}
+.pill-green{background:#3fb95018;color:var(--green)}
+.pill-red{background:#f8514918;color:var(--red)}
+.pill-yellow{background:#d2992218;color:var(--yellow)}
+.pill-blue{background:#58a6ff18;color:var(--blue)}
+.pill-purple{background:#7c6aef18;color:var(--accent)}
+
+/* Table */
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;padding:8px;color:var(--muted);border-bottom:1px solid var(--border);font-weight:500;font-size:11px;text-transform:uppercase}
+td{padding:8px;border-bottom:1px solid #1b233244}
+.bar-bg{background:var(--border);border-radius:4px;height:6px;width:100%}
+.bar-fill{height:6px;border-radius:4px;transition:width .6s}
+
+/* Alliance */
+.alliance-row{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #1b233244}
+.alliance-dot{width:8px;height:8px;border-radius:50%;background:var(--green)}
+.arrow{color:var(--green);font-weight:700}
+
+/* Rep row */
+.rep-row{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid #1b233244}
+.rep-name{font-size:13px;font-weight:500}
+.rep-meta{display:flex;align-items:center;gap:8px}
+.rep-inf{font-size:11px;color:var(--muted)}
+
+/* Network */
+canvas{width:100%;height:320px;display:block}
+.legend{display:flex;gap:14px;margin-top:10px;flex-wrap:wrap}
+.legend-item{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted)}
+.legend-dot{width:8px;height:8px;border-radius:50%}
+
+/* Agreement */
+.agree-grid{display:flex;gap:24px;flex-wrap:wrap}
+.agree-col{flex:1;min-width:200px}
+.agree-col h4{font-size:12px;margin-bottom:8px;font-weight:600}
+.agree-item{padding:6px 0;font-size:13px;border-bottom:1px solid #1b233244}
+.agree-via{color:var(--muted);font-size:11px}
+
+/* Exclusion */
+.excl-row{margin:6px 0;font-size:13px}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+
+/* Spinner */
+@keyframes spin{to{transform:rotate(360deg)}}
+.spinner{width:16px;height:16px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .6s linear infinite;display:inline-block;vertical-align:middle;margin-right:8px}
 </style>
 </head>
 <body>
-<div class="header">
-  <h1>Phantom Consensus Dashboard</h1>
-  <span class="badge">STRATEGIC ENGINE v1.0</span>
-</div>
-
-<div class="grid">
-  <!-- Stats Row -->
-  <div class="card full">
-    <h2>Pipeline Summary</h2>
-    <div class="stat-row" id="stats"></div>
+<div class="app">
+  <div class="header">
+    <h1>Phantom Consensus Engine</h1>
+    <p>Strategic Political Consensus Analysis</p>
+    <div class="badge">PIPELINE v1.0</div>
   </div>
 
-  <!-- Representatives -->
-  <div class="card">
-    <h2>Representatives</h2>
-    <div id="reps"></div>
+  <!-- Launch -->
+  <div class="launch">
+    <button class="launch-btn btn-primary" onclick="runDefault()">▶ Run with Sample Data</button>
+    <button class="launch-btn btn-secondary" onclick="toggleUpload()">↑ Upload Custom Data</button>
   </div>
 
-  <!-- Proposals -->
-  <div class="card">
-    <h2>Proposal Viability</h2>
-    <table><thead><tr><th>Proposal</th><th>Priority</th><th>Viability</th><th>Status</th></tr></thead><tbody id="props"></tbody></table>
+  <div class="upload-zone" id="uploadZone">
+    <p style="margin-bottom:8px;font-size:14px">Drop your data files here or <label for="fileInput">browse</label></p>
+    <p style="font-size:11px;color:var(--muted)">representatives.json · proposals.json · objections.json · relations.csv</p>
+    <input type="file" id="fileInput" multiple accept=".json,.csv">
+    <div class="file-list" id="fileList"></div>
+    <button class="run-upload-btn" id="runUploadBtn" onclick="runCustom()">▶ Run Engine</button>
   </div>
 
-  <!-- Alliances -->
-  <div class="card">
-    <h2>Detected Alliances</h2>
-    <div id="alliances"></div>
+  <!-- Pipeline -->
+  <div class="pipeline" id="pipeline">
+    <div class="pipeline-title">Pipeline Progress</div>
+    <div id="stages"></div>
+    <div class="console" id="console"></div>
   </div>
 
-  <!-- Exclusions -->
-  <div class="card">
-    <h2>Strategic Exclusions</h2>
-    <div id="exclusions"></div>
-  </div>
+  <!-- Results -->
+  <div class="results" id="results">
+    <div class="stats" id="statsRow"></div>
 
-  <!-- Network Graph -->
-  <div class="card full">
-    <h2>Relationship Network</h2>
-    <canvas id="network"></canvas>
-    <div class="legend">
-      <div class="legend-item"><div class="legend-color" style="background:#10b981"></div>Safe Rep</div>
-      <div class="legend-item"><div class="legend-color" style="background:#ef4444"></div>Trojan Horse</div>
-      <div class="legend-item"><div class="legend-color" style="background:#3b82f6"></div>Supporter</div>
-      <div class="legend-item"><div class="legend-color" style="background:#6b7280"></div>Low Trust</div>
-      <div class="legend-item"><div class="legend-color" style="background:#10b981"></div>Alliance</div>
+    <div class="grid">
+      <div class="card"><h3>Representatives</h3><div id="repsCard"></div></div>
+      <div class="card"><h3>Proposal Viability</h3><table><thead><tr><th>Proposal</th><th>Priority</th><th>Viability</th><th>Status</th></tr></thead><tbody id="propsCard"></tbody></table></div>
+      <div class="card"><h3>Detected Alliances</h3><div id="alliancesCard"></div></div>
+      <div class="card"><h3>Strategic Exclusions</h3><div id="exclusionsCard"></div></div>
+      <div class="card grid-full"><h3>Relationship Network</h3><canvas id="network"></canvas><div class="legend"><div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div>Safe</div><div class="legend-item"><div class="legend-dot" style="background:var(--red)"></div>Trojan</div><div class="legend-item"><div class="legend-dot" style="background:var(--blue)"></div>Supporter</div><div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div>Alliance Link</div></div></div>
+      <div class="card grid-full"><h3>Final Agreement</h3><div id="agreementCard"></div></div>
     </div>
-  </div>
 
-  <!-- Final Agreement -->
-  <div class="card full">
-    <h2>Final Agreement</h2>
-    <div id="agreement"></div>
+    <div style="text-align:center;margin:24px 0">
+      <button class="launch-btn btn-secondary" onclick="location.reload()">← Run Again</button>
+    </div>
   </div>
 </div>
 
 <script>
-// Data from engine output
-const data = {
-  reps: [
-    {id:"rep_001",name:"Senator Aria",faction:"Progressives",influence:85,status:"objector"},
-    {id:"rep_002",name:"Councilor Blake",faction:"Moderates",influence:70,status:"supporter"},
-    {id:"rep_003",name:"Minister Chen",faction:"Conservatives",influence:95,status:"supporter"},
-    {id:"rep_004",name:"Delegate Davis",faction:"Progressives",influence:50,status:"supporter"},
-    {id:"rep_005",name:"Ambassador Ellis",faction:"Moderates",influence:100,status:"trojan"},
-    {id:"rep_006",name:"Director Fox",faction:"Independents",influence:92,status:"trojan"}
-  ],
-  proposals: [
-    {id:"prop_001",title:"Infrastructure Modernization Act",priority:8,viability:6.764,status:"viable"},
-    {id:"prop_002",title:"Budget Reconciliation Framework",priority:10,viability:8.618,status:"selected"},
-    {id:"prop_003",title:"Environmental Protection Initiative",priority:9.5,viability:8.824,status:"selected"},
-    {id:"prop_004",title:"Emergency Response Protocol",priority:10,viability:7.073,status:"poison"},
-    {id:"prop_005",title:"Orphaned Proposal",priority:6,viability:0,status:"ghost"}
-  ],
-  alliances: [["rep_001","rep_004"]],
-  trojans: ["rep_005","rep_006"],
-  poisons: ["prop_004"],
-  ghosts: ["prop_005"],
-  supporters: ["rep_003","rep_002","rep_004"],
-  relations: [
-    {from:"rep_001",to:"rep_004",score:80.75},
-    {from:"rep_004",to:"rep_001",score:88.2},
-    {from:"rep_001",to:"rep_003",score:7.0},
-    {from:"rep_002",to:"rep_005",score:56.25},
-    {from:"rep_005",to:"rep_002",score:68.0},
-    {from:"rep_006",to:"rep_001",score:22.5},
-    {from:"rep_001",to:"rep_006",score:63.0},
-    {from:"rep_001",to:"rep_002",score:65.6}
-  ]
-};
-
-// Stats
-const statsEl = document.getElementById('stats');
-const stats = [
-  {num:6,label:"Representatives",color:"#6c63ff"},
-  {num:4,label:"Valid Proposals",color:"#48cfad"},
-  {num:2,label:"Trojan Horses",color:"#ef4444"},
-  {num:1,label:"Poison Pills",color:"#f59e0b"},
-  {num:1,label:"Alliances",color:"#10b981"},
-  {num:3,label:"Supporters",color:"#3b82f6"}
+const STAGE_NAMES = [
+  'Loading raw data',
+  'Cleaning & sanitizing',
+  'Engineering features',
+  'Applying strategic filters',
+  'Building consensus',
+  'Formatting output'
 ];
-stats.forEach(s=>{
-  statsEl.innerHTML+=`<div class="stat"><div class="num" style="color:${s.color}">${s.num}</div><div class="label">${s.label}</div></div>`;
+
+let uploadedFiles = {};
+
+function toggleUpload() {
+  document.getElementById('uploadZone').classList.toggle('active');
+}
+
+// File handling
+const fileInput = document.getElementById('fileInput');
+const uploadZone = document.getElementById('uploadZone');
+
+fileInput.addEventListener('change', handleFiles);
+uploadZone.addEventListener('dragover', e => { e.preventDefault(); uploadZone.classList.add('dragover'); });
+uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('dragover'));
+uploadZone.addEventListener('drop', e => {
+  e.preventDefault();
+  uploadZone.classList.remove('dragover');
+  handleDroppedFiles(e.dataTransfer.files);
 });
 
-// Reps
-const repsEl = document.getElementById('reps');
-const factionColors = {Progressives:"#6c63ff",Moderates:"#3b82f6",Conservatives:"#ef4444",Independents:"#f59e0b"};
-data.reps.forEach(r=>{
-  const statusPill = r.status==='trojan'?'pill-red':r.status==='supporter'?'pill-green':'pill-yellow';
-  const statusLabel = r.status==='trojan'?'TROJAN HORSE':r.status==='supporter'?'SUPPORTER':'OBJECTOR';
-  repsEl.innerHTML+=`<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid #1e274044">
-    <div><span class="node" style="border-color:${factionColors[r.faction]||'#6b7280'};color:${factionColors[r.faction]||'#6b7280'}">${r.name}</span></div>
-    <div style="display:flex;align-items:center;gap:8px">
-      <span style="font-size:12px;color:#6b7280">Inf: ${r.influence}</span>
-      <span class="pill ${statusPill}">${statusLabel}</span>
-    </div>
-  </div>`;
-});
+function handleFiles(e) { handleDroppedFiles(e.target.files); }
 
-// Proposals
-const propsEl = document.getElementById('props');
-data.proposals.forEach(p=>{
-  const statusPill = p.status==='selected'?'pill-green':p.status==='poison'?'pill-red':'pill-yellow';
-  const maxV = 10;
-  const pct = Math.min(100, (p.viability/maxV)*100);
-  const barColor = p.status==='selected'?'#10b981':p.status==='poison'?'#ef4444':'#6b7280';
-  propsEl.innerHTML+=`<tr><td style="max-width:180px">${p.title}</td><td>${p.priority}</td>
-    <td><div class="bar-bg"><div class="bar-fill" style="width:${pct}%;background:${barColor}"></div></div><span style="font-size:11px;color:#6b7280">${p.viability.toFixed(2)}</span></td>
-    <td><span class="pill ${statusPill}">${p.status.toUpperCase()}</span></td></tr>`;
-});
+function handleDroppedFiles(files) {
+  const list = document.getElementById('fileList');
+  for (const f of files) {
+    const key = f.name.replace('.json','').replace('.csv','');
+    uploadedFiles[key] = f;
+    if (!document.getElementById('tag-'+key)) {
+      list.innerHTML += `<span class="file-tag" id="tag-${key}">✓ ${f.name}</span>`;
+    }
+  }
+  document.getElementById('runUploadBtn').style.display = 'inline-block';
+}
 
-// Alliances
-const alliancesEl = document.getElementById('alliances');
-if(data.alliances.length===0) alliancesEl.innerHTML='<p style="color:#6b7280;font-size:13px">No alliances detected (complete rivalry).</p>';
-data.alliances.forEach(a=>{
-  const r1 = data.reps.find(r=>r.id===a[0]);
-  const r2 = data.reps.find(r=>r.id===a[1]);
-  alliancesEl.innerHTML+=`<div class="alliance-line"><div class="alliance-dot"></div>
-    <span class="pill pill-purple">${r1?r1.name:a[0]}</span> <span style="color:#10b981;font-weight:600">&#8596;</span> <span class="pill pill-purple">${r2?r2.name:a[1]}</span>
-    <span style="font-size:11px;color:#6b7280;margin-left:auto">Bidirectional trust verified</span></div>`;
-});
+function runDefault() {
+  startPipeline(null);
+}
 
-// Exclusions
-const exclEl = document.getElementById('exclusions');
-data.trojans.forEach(t=>{
-  const r=data.reps.find(x=>x.id===t);
-  exclEl.innerHTML+=`<div style="margin:6px 0"><span class="pill pill-red">TROJAN HORSE</span> <span style="font-size:13px">${r?r.name:t} — High betrayal probability despite high influence</span></div>`;
-});
-data.poisons.forEach(p=>{
-  const pr=data.proposals.find(x=>x.id===p);
-  exclEl.innerHTML+=`<div style="margin:6px 0"><span class="pill pill-yellow">POISON PILL</span> <span style="font-size:13px">${pr?pr.title:p} — Majority opposition from influential reps</span></div>`;
-});
-data.ghosts.forEach(g=>{
-  const pr=data.proposals.find(x=>x.id===g);
-  exclEl.innerHTML+=`<div style="margin:6px 0"><span class="pill pill-blue">GHOST SPONSOR</span> <span style="font-size:13px">${pr?pr.title:g} — Sponsor does not exist</span></div>`;
-});
+function runCustom() {
+  startPipeline(uploadedFiles);
+}
 
-// Agreement
-const agreeEl = document.getElementById('agreement');
-const selProps = data.proposals.filter(p=>p.status==='selected');
-let agreeHTML = '<div style="display:flex;gap:20px;flex-wrap:wrap">';
-agreeHTML += '<div style="flex:1;min-width:250px"><h3 style="font-size:13px;color:#10b981;margin-bottom:8px">Selected Proposals</h3>';
-selProps.forEach(p=>agreeHTML+=`<div style="padding:6px 0;font-size:13px;border-bottom:1px solid #1e274044">${p.title} <span style="color:#6b7280">(viability: ${p.viability.toFixed(2)})</span></div>`);
-agreeHTML += '</div><div style="flex:1;min-width:200px"><h3 style="font-size:13px;color:#3b82f6;margin-bottom:8px">Supporting Representatives</h3>';
-data.supporters.forEach(s=>{const r=data.reps.find(x=>x.id===s);agreeHTML+=`<div style="padding:6px 0;font-size:13px">${r?r.name:s} <span class="pill pill-green">ACTIVE</span></div>`;});
-agreeHTML += '</div></div>';
-agreeEl.innerHTML = agreeHTML;
+async function startPipeline(files) {
+  // Show pipeline, hide launch
+  document.querySelector('.launch').style.display = 'none';
+  document.getElementById('uploadZone').classList.remove('active');
+  const pipelineEl = document.getElementById('pipeline');
+  pipelineEl.classList.add('active');
 
-// Network Canvas
-const canvas = document.getElementById('network');
-const ctx = canvas.getContext('2d');
-canvas.width = canvas.offsetWidth * 2;
-canvas.height = 640;
-ctx.scale(2,2);
-const W=canvas.offsetWidth, H=320;
+  // Build stages UI
+  const stagesEl = document.getElementById('stages');
+  stagesEl.innerHTML = STAGE_NAMES.map((name, i) =>
+    `<div class="stage" id="stage-${i}"><div class="stage-dot"></div><span class="stage-label">${name}</span><span class="stage-detail" id="stage-detail-${i}"></span></div>`
+  ).join('');
 
-const positions = {};
-const repIds = data.reps.map(r=>r.id);
-const cx=W/2, cy=H/2, radius=Math.min(W,H)*0.35;
-repIds.forEach((id,i)=>{
-  const angle = (i/repIds.length)*Math.PI*2 - Math.PI/2;
-  positions[id] = {x:cx+Math.cos(angle)*radius, y:cy+Math.sin(angle)*radius};
-});
+  const consoleEl = document.getElementById('console');
+  consoleEl.innerHTML = '';
 
-// Draw relations
-data.relations.forEach(rel=>{
-  const p1=positions[rel.from], p2=positions[rel.to];
-  if(!p1||!p2) return;
-  const isAlliance = data.alliances.some(a=>(a[0]===rel.from&&a[1]===rel.to)||(a[0]===rel.to&&a[1]===rel.from));
-  ctx.beginPath();
-  ctx.moveTo(p1.x,p1.y);
-  ctx.lineTo(p2.x,p2.y);
-  ctx.strokeStyle = isAlliance?'#10b981':rel.score>50?'#3b82f644':'#6b728033';
-  ctx.lineWidth = isAlliance?2.5:1;
-  ctx.stroke();
-});
+  // Animate stages
+  for (let i = 0; i < STAGE_NAMES.length; i++) {
+    document.getElementById(`stage-${i}`).classList.add('active');
+    await sleep(300);
+  }
 
-// Draw nodes
-data.reps.forEach(r=>{
-  const p=positions[r.id];
-  if(!p) return;
-  const isTrojan = data.trojans.includes(r.id);
-  const isSupporter = data.supporters.includes(r.id);
-  const color = isTrojan?'#ef4444':isSupporter?'#3b82f6':'#10b981';
-  const sz = 6 + r.influence/15;
-  ctx.beginPath();
-  ctx.arc(p.x,p.y,sz,0,Math.PI*2);
-  ctx.fillStyle=color;
-  ctx.fill();
-  ctx.strokeStyle='#0a0e1a';
-  ctx.lineWidth=2;
-  ctx.stroke();
-  ctx.fillStyle='#e0e6ed';
-  ctx.font='11px Inter,sans-serif';
-  ctx.textAlign='center';
-  ctx.fillText(r.name, p.x, p.y+sz+14);
-});
+  // Build request
+  let body = null;
+  let headers = {};
+  if (files && Object.keys(files).length > 0) {
+    const fd = new FormData();
+    for (const [key, file] of Object.entries(files)) fd.append(key, file);
+    body = fd;
+  } else {
+    headers['Content-Type'] = 'application/json';
+    body = '{}';
+  }
+
+  try {
+    const res = await fetch('/api/run', { method: 'POST', body, ...(files ? {} : {headers}) });
+    const data = await res.json();
+
+    if (!data.success) throw new Error(data.error || 'Engine failed');
+
+    // Animate logs
+    for (let i = 0; i < data.logs.length; i++) {
+      const line = data.logs[i];
+      let cls = 'log-line';
+      if (line.includes('[STAGE')) cls += ' stage-log';
+      else if (line.includes('[STRATEGY]') || line.includes('STRATEGIC')) cls += ' strategy-log';
+      else if (line.includes('[CLEAN]')) cls += ' clean-log';
+      else if (line.includes('[CONSENSUS]') || line.includes('CONSENSUS')) cls += ' consensus-log';
+      else if (line.includes('[WARNING]')) cls += ' warn-log';
+
+      // Mark stages done as logs come in
+      const stageMatch = line.match(/\[STAGE (\d)\]/);
+      if (stageMatch) {
+        const idx = parseInt(stageMatch[1]) - 1;
+        for (let j = 0; j < idx; j++) {
+          document.getElementById(`stage-${j}`).classList.remove('active');
+          document.getElementById(`stage-${j}`).classList.add('done');
+        }
+        document.getElementById(`stage-${idx}`).classList.add('active');
+      }
+
+      consoleEl.innerHTML += `<div class="${cls}">${escHtml(line)}</div>`;
+      consoleEl.scrollTop = consoleEl.scrollHeight;
+      await sleep(60);
+    }
+
+    // Mark all done
+    for (let i = 0; i < STAGE_NAMES.length; i++) {
+      document.getElementById(`stage-${i}`).classList.remove('active');
+      document.getElementById(`stage-${i}`).classList.add('done');
+    }
+
+    await sleep(500);
+    renderResults(data);
+
+  } catch (err) {
+    consoleEl.innerHTML += `<div class="log-line warn-log">[ERROR] ${escHtml(err.message)}</div>`;
+  }
+}
+
+function renderResults(data) {
+  const ui = data.ui;
+  const result = data.result;
+  const resultsEl = document.getElementById('results');
+  resultsEl.classList.add('active');
+
+  // Stats
+  const statsRow = document.getElementById('statsRow');
+  const stats = [
+    { num: ui.clean_counts.representatives, lbl: 'Representatives', color: 'var(--accent)' },
+    { num: ui.clean_counts.proposals, lbl: 'Proposals', color: 'var(--accent2)' },
+    { num: ui.trojans.length, lbl: 'Trojan Horses', color: 'var(--red)' },
+    { num: ui.poisons.length, lbl: 'Poison Pills', color: 'var(--yellow)' },
+    { num: ui.alliances.length, lbl: 'Alliances', color: 'var(--green)' },
+    { num: ui.supporters.length, lbl: 'Supporters', color: 'var(--blue)' },
+  ];
+  statsRow.innerHTML = stats.map(s => `<div class="stat"><div class="num" style="color:${s.color}">${s.num}</div><div class="lbl">${s.lbl}</div></div>`).join('');
+
+  // Representatives
+  const repsCard = document.getElementById('repsCard');
+  const fColors = { Progressives:'var(--accent)', Moderates:'var(--blue)', Conservatives:'var(--red)', Independents:'var(--yellow)' };
+  repsCard.innerHTML = (ui.representatives||[]).map(r => {
+    const isTrojan = ui.trojans.includes(r.id);
+    const isSupporter = ui.supporters.includes(r.id);
+    const pillCls = isTrojan ? 'pill-red' : isSupporter ? 'pill-green' : 'pill-yellow';
+    const pillTxt = isTrojan ? 'TROJAN' : isSupporter ? 'SUPPORTER' : 'EXCLUDED';
+    return `<div class="rep-row"><span class="rep-name" style="color:${fColors[r.faction]||'var(--muted)'}">${escHtml(r.name)}</span><div class="rep-meta"><span class="rep-inf">Inf: ${r.influence}</span><span class="pill ${pillCls}">${pillTxt}</span></div></div>`;
+  }).join('');
+
+  // Proposals
+  const propsCard = document.getElementById('propsCard');
+  propsCard.innerHTML = (ui.proposals||[]).map(p => {
+    const isSelected = ui.selected_proposals.includes(p.id);
+    const isPoison = ui.poisons.includes(p.id);
+    const pillCls = isSelected ? 'pill-green' : isPoison ? 'pill-red' : 'pill-yellow';
+    const pillTxt = isSelected ? 'SELECTED' : isPoison ? 'POISON' : 'VIABLE';
+    const pct = Math.min(100, (p.viability / 10) * 100);
+    const barColor = isSelected ? 'var(--green)' : isPoison ? 'var(--red)' : 'var(--muted)';
+    return `<tr><td style="max-width:160px">${escHtml(p.title||p.id)}</td><td>${p.priority}</td><td><div class="bar-bg"><div class="bar-fill" style="width:${pct}%;background:${barColor}"></div></div><span style="font-size:10px;color:var(--muted)">${p.viability.toFixed(2)}</span></td><td><span class="pill ${pillCls}">${pillTxt}</span></td></tr>`;
+  }).join('');
+
+  // Alliances
+  const alliancesCard = document.getElementById('alliancesCard');
+  if (!ui.alliances.length) {
+    alliancesCard.innerHTML = '<p style="color:var(--muted);font-size:13px">No alliances detected.</p>';
+  } else {
+    const repMap = {};
+    (ui.representatives||[]).forEach(r => repMap[r.id] = r.name);
+    alliancesCard.innerHTML = ui.alliances.map(a => {
+      return `<div class="alliance-row"><div class="alliance-dot"></div><span class="pill pill-purple">${escHtml(repMap[a[0]]||a[0])}</span><span class="arrow">↔</span><span class="pill pill-purple">${escHtml(repMap[a[1]]||a[1])}</span><span style="font-size:11px;color:var(--muted);margin-left:auto">Bidirectional trust</span></div>`;
+    }).join('');
+  }
+
+  // Exclusions
+  const exclCard = document.getElementById('exclusionsCard');
+  const repMap = {};
+  (ui.representatives||[]).forEach(r => repMap[r.id] = r.name);
+  const propMap = {};
+  (ui.proposals||[]).forEach(p => propMap[p.id] = p.title || p.id);
+
+  let exclHtml = '';
+  ui.trojans.forEach(t => { exclHtml += `<div class="excl-row"><span class="pill pill-red">TROJAN HORSE</span> ${escHtml(repMap[t]||t)} — high betrayal risk</div>`; });
+  ui.poisons.forEach(p => { exclHtml += `<div class="excl-row"><span class="pill pill-yellow">POISON PILL</span> ${escHtml(propMap[p]||p)} — majority opposition</div>`; });
+  (ui.infiltrators||[]).forEach(i => { exclHtml += `<div class="excl-row"><span class="pill pill-blue">INFILTRATOR</span> ${escHtml(repMap[i]||i)} — faction spy</div>`; });
+  exclCard.innerHTML = exclHtml || '<p style="color:var(--muted);font-size:13px">No exclusions.</p>';
+
+  // Agreement
+  const agreeCard = document.getElementById('agreementCard');
+  const selProps = (ui.proposals||[]).filter(p => ui.selected_proposals.includes(p.id));
+  let agreeHtml = '<div class="agree-grid"><div class="agree-col"><h4 style="color:var(--green)">Selected Proposals</h4>';
+  selProps.forEach(p => { agreeHtml += `<div class="agree-item">${escHtml(p.title||p.id)} <span class="agree-via">(viability: ${p.viability.toFixed(2)})</span></div>`; });
+  agreeHtml += '</div><div class="agree-col"><h4 style="color:var(--blue)">Supporting Representatives</h4>';
+  ui.supporters.forEach(s => { agreeHtml += `<div class="agree-item">${escHtml(repMap[s]||s)} <span class="pill pill-green">ACTIVE</span></div>`; });
+  agreeHtml += '</div></div>';
+  agreeCard.innerHTML = agreeHtml;
+
+  // Network canvas
+  drawNetwork(ui);
+}
+
+function drawNetwork(ui) {
+  const canvas = document.getElementById('network');
+  const ctx = canvas.getContext('2d');
+  canvas.width = canvas.offsetWidth * 2;
+  canvas.height = 640;
+  ctx.scale(2, 2);
+  const W = canvas.offsetWidth, H = 320;
+  const reps = ui.representatives || [];
+  const positions = {};
+  const cx = W / 2, cy = H / 2, radius = Math.min(W, H) * 0.35;
+
+  reps.forEach((r, i) => {
+    const angle = (i / reps.length) * Math.PI * 2 - Math.PI / 2;
+    positions[r.id] = { x: cx + Math.cos(angle) * radius, y: cy + Math.sin(angle) * radius };
+  });
+
+  // Draw relations
+  (ui.relations || []).forEach(rel => {
+    const p1 = positions[rel.from], p2 = positions[rel.to];
+    if (!p1 || !p2) return;
+    const isAlliance = ui.alliances.some(a => (a[0] === rel.from && a[1] === rel.to) || (a[0] === rel.to && a[1] === rel.from));
+    ctx.beginPath();
+    ctx.moveTo(p1.x, p1.y);
+    ctx.lineTo(p2.x, p2.y);
+    ctx.strokeStyle = isAlliance ? '#3fb950' : rel.relationship_score > 50 ? '#58a6ff44' : '#7d859033';
+    ctx.lineWidth = isAlliance ? 2.5 : 1;
+    ctx.stroke();
+  });
+
+  // Draw nodes
+  reps.forEach(r => {
+    const p = positions[r.id];
+    if (!p) return;
+    const isTrojan = ui.trojans.includes(r.id);
+    const isSupporter = ui.supporters.includes(r.id);
+    const color = isTrojan ? '#f85149' : isSupporter ? '#58a6ff' : '#3fb950';
+    const sz = 6 + r.influence / 15;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, sz, 0, Math.PI * 2);
+    ctx.fillStyle = color;
+    ctx.fill();
+    ctx.strokeStyle = '#06080f';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = '#e6edf3';
+    ctx.font = '11px Inter,sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(r.name, p.x, p.y + sz + 14);
+  });
+}
+
+function escHtml(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
 </script>
 </body>
 </html>
