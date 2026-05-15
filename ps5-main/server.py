@@ -20,7 +20,7 @@ import time
 import re
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-DASHBOARD_DIR = os.path.join(BASE_DIR, 'dashboard')
+DASHBOARD_DIR = os.path.join(BASE_DIR, 'public')
 DEFAULT_DATA = os.path.join(BASE_DIR, 'data', 'raw')
 SRC_DIR = os.path.join(BASE_DIR, 'src')
 

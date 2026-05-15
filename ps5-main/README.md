@@ -17,8 +17,8 @@ No `pip install` is needed. The `requirements.txt` file states: *"No external de
 ## Step 1: Clone the Repository
 
 ```bash
-git clone https://github.com/MehrabSD/code2create.git
-cd code2create/ps5-main
+git clone https://github.com/mayankvermacs24-droid/phantom-consensus.git
+cd phantom-consensus/ps5-main
 ```
 
 ---
@@ -36,6 +36,12 @@ ps5-main/
 │   ├── consensus_builder.py      # Stage 5: Builds final consensus agreement
 │   └── output_formatter.py       # Stage 6: Formats and saves JSON output
 │
+├── api/
+│   └── run.py                    # Vercel serverless function (POST /api/run)
+│
+├── public/
+│   └── index.html                # Interactive visualization dashboard
+│
 ├── data/
 │   ├── raw/                      # Sample input data (4 files)
 │   └── output/                   # Generated output
@@ -46,10 +52,8 @@ ps5-main/
 │   ├── test_hidden.py            # 18 hidden strategic correctness tests
 │   └── generate_scenarios.py     # Auto-generates test scenario data
 │
-├── dashboard/
-│   └── index.html                # Interactive visualization dashboard
-│
-├── server.py                     # Web server for live dashboard
+├── server.py                     # Local dev server
+├── vercel.json                   # Vercel deployment config
 ├── APPROACH.md                   # Detailed technical approach
 ├── RESULTS.md                    # Results analysis & output explanation
 ├── LIMITATIONS.md                # Known limitations
@@ -160,13 +164,30 @@ python src/consensus_engine.py <path_to_data_dir> <path_to_output_dir>
 
 ---
 
-## Step 4: Run the Web Dashboard
+## Step 4: Run the Web Dashboard (Local)
 
 ```bash
 python server.py
 ```
 
 Opens http://localhost:8080 automatically. Click **"Run with Sample Data"** or upload custom files.
+
+---
+
+## Deploy to Vercel (Live URL)
+
+1. Push this repo to GitHub
+2. Go to [vercel.com](https://vercel.com) → **Add New Project**
+3. Import the GitHub repository
+4. Set **Root Directory** to `ps5-main`
+5. Click **Deploy**
+
+Vercel will automatically:
+- Serve `public/index.html` as the static dashboard
+- Deploy `api/run.py` as a serverless Python function at `/api/run`
+- Bundle `src/` and `data/` with the function
+
+No build commands or install steps needed.
 
 ---
 
@@ -183,10 +204,10 @@ Scores out of 100 with tier grades: **S** (>=90) / **A** (>=75) / **B** (>=60) /
 ## Quick Start
 
 ```bash
-git clone https://github.com/MehrabSD/code2create.git
-cd code2create/ps5-main
+git clone https://github.com/mayankvermacs24-droid/phantom-consensus.git
+cd phantom-consensus/ps5-main
 python src/consensus_engine.py      # Run engine
-python server.py                     # Web dashboard
+python server.py                     # Web dashboard (local)
 python tests/run_all.py src          # Run tests
 ```
 
